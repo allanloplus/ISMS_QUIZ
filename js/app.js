@@ -115,12 +115,14 @@
   function renderHome() {
     var history = store(HISTORY_KEY) || [];
     $("#course-grid").innerHTML = COURSES.map(function (c, i) {
-      var tf = c.questions.filter(function (q) { return q.type === "tf"; }).length;
-      var mc = c.questions.length - tf;
+      var count = function (key) { return c.questions.filter(function (q) { return sectionOf(q) === key; }).length; };
+      var tf = count("tf"), mc = count("mc"), calc = count("calc");
       var passed = history.some(function (h) { return h.courseId === c.id && h.passed; });
       var parts = [];
       if (tf) parts.push("是非題 " + tf + " 題");
       if (mc) parts.push("選擇題 " + mc + " 題");
+      var calcGroups = c.questions.filter(function (q) { return sectionOf(q) === "calc" && q.scenario; }).length;
+      if (calc) parts.push("計算題 " + calcGroups + " 題（" + calc + " 小題）");
       return '<article class="course-card">' +
         '<div class="course-no">課程 ' + (i + 1) + (passed ? '<span class="badge-pass">已通過</span>' : "") + "</div>" +
         "<h3>" + esc(c.title) + "</h3>" +
@@ -178,22 +180,45 @@
   }
 
   // ---------- 測驗 ----------
+  var SECTION_TITLES = { tf: "是非題", mc: "選擇題", calc: "計算題" };
+  var CN_NUM = ["一", "二", "三", "四", "五"];
+
+  function sectionOf(q) { return q.section || q.type; }
+
+  // 題號：有指定 no（如計算題 16(1)）者照用，其餘依序編號
+  function questionLabels(course) {
+    var n = 0;
+    return course.questions.map(function (q) { return q.no || String(++n); });
+  }
+
+  function scenarioHtml(q, label, cls) {
+    return '<div class="' + cls + '"><p><b>' + esc(label.replace(/\(.*$/, "")) + ".</b> " + esc(q.scenario) + "</p>" +
+      (q.scenarioNote ? '<p class="scenario-note">' + esc(q.scenarioNote) + "</p>" : "") + "</div>";
+  }
+
   function renderQuiz() {
     var c = state.course;
-    var tf = c.questions.filter(function (q) { return q.type === "tf"; });
-    var mc = c.questions.filter(function (q) { return q.type === "mc"; });
-    var html = "";
-    var n = 0;
+    var labels = questionLabels(c);
+    var keys = [];
+    c.questions.forEach(function (q) { if (keys.indexOf(sectionOf(q)) === -1) keys.push(sectionOf(q)); });
 
-    function block(title, list) {
-      if (!list.length) return "";
-      var pts = list[0].points;
+    function opt(idx, val, key, text) {
+      return '<label class="opt"><input type="radio" name="q' + idx + '" value="' + val + '">' +
+        '<span class="opt-key">' + esc(key) + '</span><span class="opt-text">' + esc(text) + "</span></label>";
+    }
+
+    var html = keys.map(function (key, si) {
+      var list = c.questions.filter(function (q) { return sectionOf(q) === key; });
       var sub = list.reduce(function (s, q) { return s + q.points; }, 0);
-      var out = '<h3 class="part-title">' + title + "<small>（每題 " + pts + " 分，共 " + sub + " 分）</small></h3>";
+      var uniform = list.every(function (q) { return q.points === list[0].points; }) && key !== "calc";
+      var title = (keys.length > 1 ? CN_NUM[si] + "、" : "") + (SECTION_TITLES[key] || "");
+      var out = '<h3 class="part-title">' + title + "<small>（" +
+        (uniform ? "每題 " + list[0].points + " 分，" : "") + "共 " + sub + " 分）</small></h3>";
       list.forEach(function (q) {
         var idx = c.questions.indexOf(q);
-        n++;
-        out += '<fieldset class="q" id="q-' + idx + '"><legend><span class="q-no">' + n + ".</span>" + esc(q.q) + "</legend>";
+        if (q.scenario) out += scenarioHtml(q, labels[idx], "scenario");
+        out += '<fieldset class="q" id="q-' + idx + '"><legend><span class="q-no">' + esc(labels[idx]) + ".</span><span>" + esc(q.q) +
+          (uniform ? "" : '<span class="q-pts">（' + q.points + " 分）</span>") + "</span></legend>";
         out += '<div class="opts ' + (q.type === "tf" ? "opts-tf" : "") + '">';
         if (q.type === "tf") {
           out += opt(idx, "true", "○", "正確") + opt(idx, "false", "╳", "錯誤");
@@ -203,14 +228,8 @@
         out += "</div></fieldset>";
       });
       return out;
-    }
-    function opt(idx, val, key, text) {
-      return '<label class="opt"><input type="radio" name="q' + idx + '" value="' + val + '">' +
-        '<span class="opt-key">' + esc(key) + '</span><span class="opt-text">' + esc(text) + "</span></label>";
-    }
+    }).join("");
 
-    if (tf.length) html += block(mc.length ? "一、是非題" : "是非題", tf);
-    if (mc.length) html += block(tf.length ? "二、選擇題" : "選擇題", mc);
     $("#quiz-body").innerHTML = html;
     $("#quiz-meta").textContent = "受測者：" + state.profile.name + "（" + state.profile.company + " " +
       state.profile.dept + "）｜上課日期 " + fmtDateStr(state.profile.classDate) + "｜共 " + c.questions.length + " 題，滿分 " + totalPoints(c) + " 分，" + CFG.passScore + " 分及格";
@@ -376,6 +395,7 @@
     stage.appendChild(cert);
 
     // 解答頁：逐題放入頁面，超出版面時換頁
+    var labels = questionLabels(c);
     var rows = c.questions.map(function (q, i) {
       var ok = r.answers[i] === q.answer;
       var row = document.createElement("div");
@@ -387,8 +407,9 @@
         }).join("") + "</ol>";
       }
       row.innerHTML =
-        '<div class="ak-no">' + (i + 1) + "</div>" +
-        '<div class="ak-q"><div>' + esc(q.q) + "</div>" + opts +
+        '<div class="ak-no">' + esc(labels[i]) + "</div>" +
+        '<div class="ak-q">' + (q.scenario ? scenarioHtml(q, labels[i], "ak-scenario") : "") +
+        "<div>" + esc(q.q) + "</div>" + opts +
         (q.explain ? '<div class="ak-explain">說明／依據：' + esc(q.explain) + "</div>" : "") + "</div>" +
         '<div class="ak-ans">' + esc(answerLabel(q, r.answers[i])) + "</div>" +
         '<div class="ak-ans ak-correct">' + esc(answerLabel(q, q.answer)) + "</div>" +
