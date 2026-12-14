@@ -45,9 +45,23 @@
 
     <!-- 未指定專案或專案不存在 -->
     <section id="view-noproject" class="view" hidden>
-      <div class="card result-card">
-        <h2>請使用專案提供的連結</h2>
-        <p class="muted">本網站為 ISMS 導入專案專屬的課後測驗網站，需由各專案提供的專屬連結進入。<br>若您是學員，請使用顧問或貴公司承辦人員提供的測驗連結。</p>
+      <div class="card entry-card">
+        <p class="eyebrow">ISMS導入專案-教育訓練課程</p>
+        <h2>課後測驗入口</h2>
+        <p class="muted">本網站為Allan顧問ISMS專案專屬的課後測驗網站，各專案有自己的測驗入口。請輸入顧問或貴公司承辦人員提供的<b>專案代號</b>進入測驗。</p>
+        <form id="entry-form" class="entry-form" novalidate>
+          <label class="field">
+            <span>專案代號</span>
+            <input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="例如 p01">
+          </label>
+          <button type="submit" class="btn btn-primary">進入測驗</button>
+        </form>
+        <p class="form-error" id="entry-error" role="alert"></p>
+        <div class="entry-notice">
+          <b>測驗網址已更新</b>
+          <p>原本使用本頁面進行課後測驗的學員（專案代號 <b>p01</b>），請改由以下連結進入：</p>
+          <a class="btn btn-ghost" href="?p=p01">進入 p01 專案課後測驗 →</a>
+        </div>
       </div>
     </section>
 

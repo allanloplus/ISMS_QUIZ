@@ -5,9 +5,26 @@
 (function () {
   "use strict";
 
-  function fail() {
+  // 顯示入口頁（輸入專案代號）；notFound 為 true 時提示查無此代號
+  function fail(notFound) {
     document.getElementById("view-home").hidden = true;
     document.getElementById("view-noproject").hidden = false;
+    var CFG = window.QUIZ_CONFIG;
+    [[".js-category", CFG.category], [".js-instructor", CFG.instructor]].forEach(function (x) {
+      Array.prototype.forEach.call(document.querySelectorAll(x[0]), function (el) { el.textContent = x[1]; });
+    });
+    var form = document.getElementById("entry-form");
+    var err = document.getElementById("entry-error");
+    if (notFound === true) {
+      err.textContent = "查無此專案代號「" + code + "」，請確認後重新輸入。";
+      form.elements.code.value = code;
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = form.elements.code.value.trim().toLowerCase();
+      if (!CODE_RE.test(v)) { err.textContent = "專案代號格式不正確，請確認後重新輸入。"; return; }
+      window.location.search = "?p=" + encodeURIComponent(v);
+    });
   }
 
   function load(src) {
@@ -20,10 +37,13 @@
     });
   }
 
+  // 僅允許小寫英數字及連字號，避免載入非預期路徑
+  var CODE_RE = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])$/;
   var m = /[?&]p=([^&#]*)/.exec(window.location.search);
-  var code = m ? decodeURIComponent(m[1]) : "";
-  // 僅允許小寫英數字，避免載入非預期路徑
-  if (!/^[a-z0-9]{4,32}$/.test(code)) return fail();
+  var code = "";
+  try { code = m ? decodeURIComponent(m[1]).trim().toLowerCase() : ""; } catch (e) { code = ""; }
+  if (!code) return fail();
+  if (!CODE_RE.test(code)) { code = code.slice(0, 32).replace(/[^a-z0-9-]/g, ""); return fail(true); }
 
   var base = "projects/" + code + "/";
   load(base + "project.js").then(function () {
@@ -37,5 +57,5 @@
   }).then(function () {
     if (!Array.isArray(window.COURSES) || !window.COURSES.length) throw new Error("no courses");
     return load("js/app.js");
-  }).catch(fail);
+  }).catch(function () { fail(true); });
 })();
