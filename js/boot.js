@@ -27,6 +27,11 @@
     });
   }
 
+  // 程式版本號：修改 js/app.js 後請更新（並同步 index.html 的 ?v=），避免瀏覽器使用舊的快取檔
+  var VERSION = "20261214c";
+  // 專案設定與題庫每 5 分鐘換一次網址參數，修改題目後不必改版本號也會很快生效
+  var FRESH = Math.floor(Date.now() / 300000);
+
   function load(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
@@ -46,16 +51,16 @@
   if (!CODE_RE.test(code)) { code = code.slice(0, 32).replace(/[^a-z0-9-]/g, ""); return fail(true); }
 
   var base = "projects/" + code + "/";
-  load(base + "project.js").then(function () {
+  load(base + "project.js?t=" + FRESH).then(function () {
     var P = window.PROJECT;
     if (!P || P.code !== code) throw new Error("project code mismatch");
     var CFG = window.QUIZ_CONFIG;
     ["passScore", "recordEndpoint"].forEach(function (k) {
       if (P[k] !== undefined && P[k] !== "") CFG[k] = P[k];
     });
-    return load(base + "questions.js");
+    return load(base + "questions.js?t=" + FRESH);
   }).then(function () {
     if (!Array.isArray(window.COURSES) || !window.COURSES.length) throw new Error("no courses");
-    return load("js/app.js");
+    return load("js/app.js?v=" + VERSION);
   }).catch(function () { fail(true); });
 })();

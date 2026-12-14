@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261214c">
 </head>
 <body>
   <header class="topbar">
@@ -158,9 +158,10 @@
   <!-- 證書與解答（用於產生 PDF 與列印，平時不顯示於畫面） -->
   <div id="render-stage" class="render-stage" aria-hidden="true"></div>
 
-  <script src="js/config.js"></script>
+  <!-- 修改 css/js 後請同步更新 ?v= 版本號（此處三個及 js/boot.js 的 VERSION），避免瀏覽器使用舊的快取檔 -->
+  <script src="js/config.js?v=20261214c"></script>
   <script src="js/vendor/html2canvas.min.js"></script>
   <script src="js/vendor/jspdf.umd.min.js"></script>
-  <script src="js/boot.js"></script>
+  <script src="js/boot.js?v=20261214c"></script>
 </body>
 </html>

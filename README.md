@@ -37,6 +37,10 @@ projects/
 4. 改 `questions.js`：通常從現有專案複製過來，再依該專案的程序書修改題目。各課程配分合計應為 100。
 5. 推送後，把 `?p=<專案代碼>` 的網址嵌入該客戶的 Google Sites。
 
+### 修改程式或樣式後
+
+瀏覽器會快取 css／js 檔。修改 `css/style.css`、`js/config.js`、`js/boot.js`、`js/app.js` 後，請同步更新 `index.html` 裡三個 `?v=` 和 `js/boot.js` 的 `VERSION`，學員才會馬上拿到新版。只改題庫（`projects/` 內的檔案）不需要改版本號。
+
 ### 修改某專案的題目
 
 只改 `projects/<專案代碼>/questions.js`，不影響其他專案。
