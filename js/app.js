@@ -4,8 +4,10 @@
   var CFG = window.QUIZ_CONFIG;
   var COURSES = window.COURSES;
   var LETTERS = ["A", "B", "C", "D", "E", "F"];
-  var PROFILE_KEY = "isms-quiz-profile";
-  var HISTORY_KEY = "isms-quiz-history";
+  var PROJECT = window.PROJECT;
+  // 各專案的填寫資料與測驗紀錄分開保存
+  var PROFILE_KEY = "isms-quiz-profile-" + PROJECT.code;
+  var HISTORY_KEY = "isms-quiz-history-" + PROJECT.code;
 
   var state = { course: null, profile: null, result: null };
 
@@ -56,7 +58,7 @@
     var bytes = new Uint8Array(3);
     (window.crypto || window.msCrypto).getRandomValues(bytes);
     for (var i = 0; i < bytes.length; i++) rand += ("0" + bytes[i].toString(16)).slice(-2);
-    return CFG.certPrefix + "-" + course.id + "-" + date.getFullYear() + pad(date.getMonth() + 1) +
+    return CFG.certPrefix + "-" + (PROJECT.certCode ? PROJECT.certCode + "-" : "") + course.id + "-" + date.getFullYear() + pad(date.getMonth() + 1) +
       pad(date.getDate()) + "-" + rand.toUpperCase();
   }
 
@@ -109,6 +111,7 @@
     $all(".js-pass").forEach(function (el) { el.textContent = CFG.passScore; });
     $all(".js-instructor").forEach(function (el) { el.textContent = CFG.instructor; });
     $all(".js-category").forEach(function (el) { el.textContent = CFG.category; });
+    if (PROJECT.company) $("#project-company").textContent = PROJECT.company;
   }
 
   // ---------- 首頁 ----------
@@ -147,6 +150,11 @@
       if (p.mode) $all('input[name="mode"]', form).forEach(function (r) { r.checked = r.value === p.mode; });
     }
     form.elements.classDate.max = todayStr();
+    if (PROJECT.company) {
+      form.elements.company.value = PROJECT.company;
+      form.elements.company.readOnly = true;
+      $("#company-hint").hidden = false;
+    }
     $("#info-error").textContent = "";
     show("info");
   }
@@ -155,7 +163,7 @@
     e.preventDefault();
     var f = e.target;
     var data = {
-      company: f.elements.company.value.trim(),
+      company: PROJECT.company || f.elements.company.value.trim(),
       dept: f.elements.dept.value.trim(),
       name: f.elements.name.value.trim(),
       jobTitle: f.elements.jobTitle.value.trim(),
@@ -301,6 +309,7 @@
     var c = state.course, r = state.result, p = state.profile;
     var payload = {
       timestamp: r.date.toISOString(),
+      projectCode: PROJECT.code, projectName: PROJECT.name || "",
       courseId: c.id, courseTitle: c.title, hours: c.hours || "", category: CFG.category, instructor: CFG.instructor,
       company: p.company, dept: p.dept, name: p.name, jobTitle: p.jobTitle, email: p.email, mode: p.mode, classDate: p.classDate,
       score: r.score, passed: r.passed, certNo: r.certNo,

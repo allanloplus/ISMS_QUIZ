@@ -38,9 +38,17 @@
           <li><span>4</span>下載證書</li>
         </ol>
       </div>
-      <h2 class="section-title">課程列表</h2>
+      <h2 class="section-title">課程列表<small id="project-company"></small></h2>
       <div class="course-grid" id="course-grid"></div>
       <p class="instructor-note">課程講師：<span class="js-instructor"></span></p>
+    </section>
+
+    <!-- 未指定專案或專案不存在 -->
+    <section id="view-noproject" class="view" hidden>
+      <div class="card result-card">
+        <h2>請使用專案提供的連結</h2>
+        <p class="muted">本網站為 ISMS 導入專案專屬的課後測驗網站，需由各專案提供的專屬連結進入。<br>若您是學員，請使用顧問或貴公司承辦人員提供的測驗連結。</p>
+      </div>
     </section>
 
     <!-- 受測者資料 -->
@@ -55,6 +63,7 @@
             <label class="field">
               <span>公司名稱 <i>*</i></span>
               <input name="company" autocomplete="organization" required maxlength="60">
+              <small class="field-hint" id="company-hint" hidden>由專案設定帶入，無法修改</small>
             </label>
             <label class="field">
               <span>單位 <i>*</i></span>
@@ -136,9 +145,8 @@
   <div id="render-stage" class="render-stage" aria-hidden="true"></div>
 
   <script src="js/config.js"></script>
-  <script src="js/questions.js"></script>
-  <script src="js/vendor/html2canvas.min.js" defer></script>
-  <script src="js/vendor/jspdf.umd.min.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/vendor/html2canvas.min.js"></script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script src="js/boot.js"></script>
 </body>
 </html>

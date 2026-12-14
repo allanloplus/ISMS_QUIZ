@@ -1,5 +1,5 @@
 /**
- * 課程與測驗題庫
+ * 課程與測驗題庫（本專案專用）
  * type: "tf"（是非題，answer 為 true/false）或 "mc"（選擇題，answer 為選項代號）
  * hours: 課程時數（印於證書）
  * points: 每題配分；explain: 說明／依據（僅於通過後的解答附件中顯示）
