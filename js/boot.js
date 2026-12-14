@@ -28,7 +28,7 @@
   }
 
   // 程式版本號：修改 js/app.js 後請更新（並同步 index.html 的 ?v=），避免瀏覽器使用舊的快取檔
-  var VERSION = "20261214c";
+  var VERSION = "20261214d";
   // 專案設定與題庫每 5 分鐘換一次網址參數，修改題目後不必改版本號也會很快生效
   var FRESH = Math.floor(Date.now() / 300000);
 

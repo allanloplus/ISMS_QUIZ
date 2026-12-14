@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214c">
+  <link rel="stylesheet" href="css/style.css?v=20261214d">
 </head>
 <body>
   <header class="topbar">
@@ -52,16 +52,11 @@
         <form id="entry-form" class="entry-form" novalidate>
           <label class="field">
             <span>專案代號</span>
-            <input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="例如 p01">
+            <input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="請輸入專案代號">
           </label>
           <button type="submit" class="btn btn-primary">進入測驗</button>
         </form>
         <p class="form-error" id="entry-error" role="alert"></p>
-        <div class="entry-notice">
-          <b>測驗網址已更新</b>
-          <p>原本使用本頁面進行課後測驗的學員（專案代號 <b>p01</b>），請改由以下連結進入：</p>
-          <a class="btn btn-ghost" href="?p=p01">進入 p01 專案課後測驗 →</a>
-        </div>
       </div>
     </section>
 
@@ -159,9 +154,9 @@
   <div id="render-stage" class="render-stage" aria-hidden="true"></div>
 
   <!-- 修改 css/js 後請同步更新 ?v= 版本號（此處三個及 js/boot.js 的 VERSION），避免瀏覽器使用舊的快取檔 -->
-  <script src="js/config.js?v=20261214c"></script>
+  <script src="js/config.js?v=20261214d"></script>
   <script src="js/vendor/html2canvas.min.js"></script>
   <script src="js/vendor/jspdf.umd.min.js"></script>
-  <script src="js/boot.js?v=20261214c"></script>
+  <script src="js/boot.js?v=20261214d"></script>
 </body>
 </html>
